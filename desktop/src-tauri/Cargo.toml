@@ -30,8 +30,8 @@ tauri-plugin-opener = "2.5.4"
 tauri-plugin-window-state = "~2.5.0"
 
 # Web server
-actix-cors = "0.7.1"
 actix-web = "4.13.0"
+actix-files = "0.7.7"
 
 # Wyrm crates
 # The whole point of the desktop build: sqlite instead of an embedded postgres.
@@ -60,6 +60,7 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 # Other
 rand = "0.10.2"
 serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.157"
 thiserror = "2.0.18"
 
 [dev-dependencies]
