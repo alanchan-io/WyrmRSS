@@ -21,15 +21,35 @@ hand, the next `cargo test` overwrites them.
 ## Errors
 
 Fallible backend code returns `WyrmResult<T>`, defined in `crates/utils`, which
-wraps `WyrmError`. Each error maps to an HTTP status and a message in
-`response_parts()` in `crates/utils/src/error.rs`:
+wraps `WyrmError`. `WyrmError` holds one enum per kind of error, such as
+`InputError` or `AuthError`, each in its own file in
+`crates/utils/src/error/kinds/`. Each kind sets the HTTP status of its errors
+and, for errors a user can see, a code.
 
-- Errors not listed there become a 500 with a generic "internal server error"
-  body, and the full error is logged.
-- Client errors (400, 404, 409 and so on) return the message you write there.
+An error response contains only the code and the values its message needs:
 
-Database and connection pool error text must never reach a response. If a
-client needs to see an error, add a `WyrmError` variant with its own message.
+```json
+{ "code": "input.password_too_short", "params": { "min": 8 } }
+```
+
+An error without a code sends `{}`, and the frontend shows "Something went
+wrong". The `#[error]` text never leaves the server. Server errors (5xx) are
+logged at `error` level, client errors (4xx) at `debug`.
+
+To add an error a user can see:
+
+1. Add a variant to its kind and give it a status in `status()`.
+2. Add a `WyrmErrorCode` variant in `crates/utils/src/error/code.rs`, named
+   `<kind>.<name>`, and return it from the kind's `code()`.
+3. If the message needs values, such as a minimum length, return them from the
+   kind's `params()`. Never put internal error text, such as database or
+   connection pool errors, in them.
+4. Add the English message to `web/src/locales/en.json` as `error.<code>`, with
+   `{{name}}` for each value.
+5. Run `cargo test` to regenerate `web/src/types/WyrmErrorCode.ts`.
+
+Keep each kind's variants, and the arms of `status()`, `code()` and `params()`,
+in alphabetical order, and `code.rs` sorted by code.
 
 ## Database migrations
 
