@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { fetchAuthStatus, fetchWithAuth } from "../../utils/auth";
-import { ENDPOINTS } from "../../utils/api";
+import { fetchAuthStatus } from "../../utils/auth";
+import { apiFetch, ENDPOINTS } from "../../utils/api";
 import { AUTH } from "../../utils/constants";
 import { AuthContext } from "../../context/AuthContext";
 import type { AuthStatusResponse } from "../../types/AuthStatusResponse";
@@ -19,13 +19,16 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       return "Sign-in failed. Check that your account is allowed, then try again.";
     }
     if (callbackError === "oidc_unavailable") {
-      return "The identity provider is unavailable. Try again later.";
+      return "The identity provider is unavailable.";
     }
     if (callbackError === "oidc_not_linked") {
       return "No account is linked to this identity. Sign in with your password and link it from your account settings.";
     }
     if (callbackError === "oidc_already_linked") {
       return "This identity is already linked to another account.";
+    }
+    if (callbackError === "username_taken") {
+      return "Username is already taken.";
     }
     if (callbackError === "demo_restricted") {
       return "That's disabled in the demo.";
@@ -71,7 +74,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   async function signOut() {
-    const response = await fetchWithAuth(ENDPOINTS.auth.logout(), { method: "POST" });
+    const response = await apiFetch(ENDPOINTS.auth.logout(), { method: "POST" });
     if (!response.ok) throw new Error("Sign-out failed. Please try again.");
     // A full navigation clears reader caches and returns to the sign-in screen.
     window.location.assign("/");

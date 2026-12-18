@@ -21,7 +21,7 @@ members = [
 exclude = ["desktop/src-tauri"]
 
 [workspace.package]
-version = "0.43.1"
+version = "0.44.0"
 edition = "2024"
 description = "A free, self-hosted RSS reader"
 license = "AGPL-3.0-only"
@@ -30,7 +30,6 @@ rust-version = "1.94.1"
 
 [workspace.dependencies]
 # Web server
-actix-files = "0.6.10"
 actix-web = "4.13.0"
 actix-web-httpauth = "0.8.2"
 

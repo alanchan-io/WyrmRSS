@@ -20,6 +20,10 @@ Download the build for your platform from the [Releases](https://github.com/wyrm
 Data (feeds, posts, folders) is stored locally in the app's data directory
 and isn't shared with any self-hosted instance.
 
+The app serves itself on `127.0.0.1:47100`. If the port is already being
+used, set `WYRM_PORT` to a free one, or your appearance settings won't be
+kept between launches.
+
 :::note
 The `.AppImage` fails to start on wlroots-based Wayland compositors (Hyprland,
 Sway, etc.) with `Could not create default EGL display: EGL_BAD_PARAMETER`.
@@ -37,6 +41,16 @@ package manager):
 
 ```bash
 sudo pacman -S gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly gst-libav
+```
+
+:::
+
+:::note
+If videos on Linux glitch when you skip ahead, start Wyrm with the OpenH264
+decoder preferred:
+
+```bash
+GST_PLUGIN_FEATURE_RANK=openh264dec:300 wyrmrss
 ```
 
 :::

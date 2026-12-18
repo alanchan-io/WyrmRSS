@@ -12,7 +12,7 @@ use database::{
 };
 use std::time::Duration;
 use wyrm_auth::authenticated_user::AuthenticatedUser;
-use wyrm_rss::{icon::is_raster_image, worker::WorkerCommand};
+use wyrm_rss::{icon::is_icon_image, worker::WorkerCommand};
 use wyrm_utils::{error::WyrmError, result::WyrmResult};
 
 pub async fn get(
@@ -48,16 +48,15 @@ pub async fn icon(
     };
 
     let content_type = content_type.unwrap_or_else(|| "image/x-icon".to_string());
-    // Any previously stored icon that isn't a raster image is rejected.
-    // An SVG opened as a page runs its scripts on our origin.
-    if !is_raster_image(&content_type) {
+    // Stored icons outside the allowlist are never served.
+    if !is_icon_image(&content_type) {
         return Ok(HttpResponse::NotFound().finish());
     }
 
     Ok(HttpResponse::Ok()
         .content_type(content_type)
-        // Icons rarely change, so browsers can cache them.
-        .insert_header((header::CACHE_CONTROL, "max-age=86400"))
+        // Icons rarely change, so browsers can cache them, but not shared caches.
+        .insert_header((header::CACHE_CONTROL, "private, max-age=86400"))
         // Browsers must trust the content type, not guess from the bytes.
         .insert_header((header::X_CONTENT_TYPE_OPTIONS, "nosniff"))
         // If opened as a page, it can't run scripts or load anything.

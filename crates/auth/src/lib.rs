@@ -1,7 +1,6 @@
 //! Authentication: password and OIDC sign-in, sessions and CSRF checks, the
-//! desktop key, the setup token, and the middleware for protected routes.
+//! setup token, and the middleware for protected routes.
 pub mod authenticated_user;
-mod desktop_key;
 pub mod fever;
 #[cfg(feature = "oidc")]
 mod http;
@@ -21,7 +20,6 @@ use sha2::{Digest, Sha256};
 use wyrm_utils::{config::WyrmStartupConfig, result::WyrmResult};
 
 pub struct Auth {
-    desktop_key: Option<String>,
     #[cfg(feature = "oidc")]
     oidc: Option<Oidc>,
     sessions: SessionManager,
@@ -33,7 +31,6 @@ impl Auth {
         let sessions = SessionManager::from_public_url(&config.public_url()?);
 
         Ok(Self {
-            desktop_key: config.desktop_key.clone(),
             #[cfg(feature = "oidc")]
             oidc: Oidc::new(config)?,
             sessions,
@@ -58,9 +55,8 @@ impl Auth {
     }
 
     /// False for a password session while password login is off.
-    pub fn session_allowed(&self, sign_in: Option<&SignIn>, allow_password_login: bool) -> bool {
-        self.password_enabled(allow_password_login)
-            || sign_in.is_none_or(|sign_in| sign_in.auth_method != AuthMethod::Password)
+    pub fn session_allowed(&self, sign_in: &SignIn, allow_password_login: bool) -> bool {
+        self.password_enabled(allow_password_login) || sign_in.auth_method != AuthMethod::Password
     }
 
     /// True when OIDC is compiled in and configured.
@@ -107,12 +103,7 @@ impl Auth {
             .is_some_and(|token| Sha256::digest(provided.trim()) == Sha256::digest(token))
     }
 
-    /// True when the request carries the desktop app's key.
-    pub fn desktop_key_valid(&self, req: &HttpRequest) -> bool {
-        desktop_key::valid(req, self)
-    }
-
-    /// True when the request carries the desktop key or an active session.
+    /// True when the request carries an active session.
     /// For public routes, which the auth middleware doesn't run on.
     pub async fn is_signed_in(
         &self,
@@ -120,12 +111,9 @@ impl Auth {
         req: &HttpRequest,
         allow_password_login: bool,
     ) -> WyrmResult<bool> {
-        if self.desktop_key_valid(req) {
-            return Ok(true);
-        }
         let authenticated = self.sessions.authenticate(pool, req).await?;
         Ok(authenticated.is_some_and(|authenticated| {
-            self.session_allowed(authenticated.user.sign_in.as_ref(), allow_password_login)
+            self.session_allowed(&authenticated.user.sign_in, allow_password_login)
         }))
     }
 }
@@ -195,11 +183,12 @@ mod tests {
         let auth = Auth::new(&oidc_config()).expect("valid config");
         let password = sign_in_with(AuthMethod::Password);
         let oidc = sign_in_with(AuthMethod::Oidc);
+        let desktop = sign_in_with(AuthMethod::Desktop);
 
-        assert!(!auth.session_allowed(Some(&password), false));
-        assert!(auth.session_allowed(Some(&oidc), false));
-        // The desktop key has no session.
-        assert!(auth.session_allowed(None, false));
+        assert!(!auth.session_allowed(&password, false));
+        assert!(auth.session_allowed(&oidc, false));
+        // Only password sessions are blocked.
+        assert!(auth.session_allowed(&desktop, false));
     }
 
     #[cfg(feature = "oidc")]
@@ -208,7 +197,7 @@ mod tests {
         let auth = Auth::new(&oidc_config()).expect("valid config");
         let password = sign_in_with(AuthMethod::Password);
 
-        assert!(auth.session_allowed(Some(&password), true));
+        assert!(auth.session_allowed(&password, true));
     }
 
     #[test]
@@ -220,6 +209,6 @@ mod tests {
         let auth = Auth::new(&config).expect("valid config");
         let password = sign_in_with(AuthMethod::Password);
 
-        assert!(auth.session_allowed(Some(&password), false));
+        assert!(auth.session_allowed(&password, false));
     }
 }

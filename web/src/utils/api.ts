@@ -7,20 +7,10 @@ import type { FolderId } from "../types/FolderId";
 import type { HostCredentialId } from "../types/HostCredentialId";
 import type { ShortcutAction } from "../types/ShortcutAction";
 import type { UserId } from "../types/UserId";
+import { AUTH } from "./constants";
 
-// Same-origin by default (self-hosted, reverse-proxied). The desktop build
-// points this at the embedded backend's dynamic local port at startup.
-let apiOrigin = "";
-
-export function setApiOrigin(origin: string): void {
-  apiOrigin = origin;
-}
-
-// Evaluated per-call (not captured at module load) so ENDPOINTS reflects an
-// origin set after startup, e.g. once the desktop runtime resolves it.
-function apiBase(): string {
-  return `${apiOrigin}/api/v1`;
-}
+// Same-origin everywhere: behind nginx, or served by the desktop app's embedded backend.
+const API_BASE = "/api/v1";
 
 // Drops undefined params before building the query string,
 // e.g. { page: "1", feed_id: undefined, search: "foo" } → "page=1&search=foo".
@@ -32,28 +22,29 @@ function buildUrl(base: string, params: Record<string, string | undefined>): str
 
 export const ENDPOINTS = {
   auth: {
-    status: () => `${apiBase()}/auth/status`,
-    login: () => `${apiBase()}/auth/login`,
-    register: () => `${apiBase()}/auth/register`,
-    oidcLogin: () => `${apiBase()}/auth/oidc/login`,
-    logout: () => `${apiBase()}/auth/logout`,
+    status: () => `${API_BASE}/auth/status`,
+    login: () => `${API_BASE}/auth/login`,
+    register: () => `${API_BASE}/auth/register`,
+    oidcLogin: () => `${API_BASE}/auth/oidc/login`,
+    oidcRegister: () => `${API_BASE}/auth/oidc/register`,
+    logout: () => `${API_BASE}/auth/logout`,
   },
   instance: {
-    get: () => `${apiBase()}/instance`,
-    setup: () => `${apiBase()}/instance/setup`,
+    get: () => `${API_BASE}/instance`,
+    setup: () => `${API_BASE}/instance/setup`,
   },
   feeds: {
-    list: () => `${apiBase()}/feeds`,
-    create: () => `${apiBase()}/feeds`,
-    get: (id: FeedId) => `${apiBase()}/feeds/${id}`,
-    icon: (id: FeedId) => `${apiBase()}/feeds/${id}/icon`,
-    update: (id: FeedId) => `${apiBase()}/feeds/${id}`,
-    delete: (id: FeedId) => `${apiBase()}/feeds/${id}`,
-    poll: () => `${apiBase()}/feeds/poll`,
+    list: () => `${API_BASE}/feeds`,
+    create: () => `${API_BASE}/feeds`,
+    get: (id: FeedId) => `${API_BASE}/feeds/${id}`,
+    icon: (id: FeedId) => `${API_BASE}/feeds/${id}/icon`,
+    update: (id: FeedId) => `${API_BASE}/feeds/${id}`,
+    delete: (id: FeedId) => `${API_BASE}/feeds/${id}`,
+    poll: () => `${API_BASE}/feeds/poll`,
   },
   posts: {
     list: ({ page, feed_id, folder_id, bookmarked, unread_only, search }: ListPosts) =>
-      buildUrl(`${apiBase()}/posts`, {
+      buildUrl(`${API_BASE}/posts`, {
         page,
         feed_id: feed_id !== undefined ? String(feed_id) : undefined,
         folder_id: folder_id !== undefined ? String(folder_id) : undefined,
@@ -62,65 +53,87 @@ export const ENDPOINTS = {
         search,
       }),
 
-    get: (id: PostId) => `${apiBase()}/posts/${id}`,
-    markRead: () => `${apiBase()}/posts/mark-read`,
+    get: (id: PostId) => `${API_BASE}/posts/${id}`,
+    markRead: () => `${API_BASE}/posts/mark-read`,
 
     listArchived: ({ page, search }: ListPostArchive) =>
-      buildUrl(`${apiBase()}/posts/archive`, { page, search }),
+      buildUrl(`${API_BASE}/posts/archive`, { page, search }),
 
-    getArchivedPost: (id: PostId) => `${apiBase()}/posts/archive/${id}`,
-    update: (id: PostId) => `${apiBase()}/posts/${id}`,
-    archive: (id: PostId) => `${apiBase()}/posts/archive/${id}`,
-    unarchive: (id: PostId) => `${apiBase()}/posts/archive/${id}`,
+    getArchivedPost: (id: PostId) => `${API_BASE}/posts/archive/${id}`,
+    update: (id: PostId) => `${API_BASE}/posts/${id}`,
+    archive: (id: PostId) => `${API_BASE}/posts/archive/${id}`,
+    unarchive: (id: PostId) => `${API_BASE}/posts/archive/${id}`,
   },
   folders: {
-    list: () => `${apiBase()}/folders`,
-    create: () => `${apiBase()}/folders`,
-    update: (id: FolderId) => `${apiBase()}/folders/${id}`,
-    delete: (id: FolderId) => `${apiBase()}/folders/${id}`,
+    list: () => `${API_BASE}/folders`,
+    create: () => `${API_BASE}/folders`,
+    update: (id: FolderId) => `${API_BASE}/folders/${id}`,
+    delete: (id: FolderId) => `${API_BASE}/folders/${id}`,
   },
   admin: {
-    instance: () => `${apiBase()}/admin/instance`,
-    users: () => `${apiBase()}/admin/users`,
-    user: (id: UserId) => `${apiBase()}/admin/users/${id}`,
+    instance: () => `${API_BASE}/admin/instance`,
+    users: () => `${API_BASE}/admin/users`,
+    user: (id: UserId) => `${API_BASE}/admin/users/${id}`,
   },
   account: {
-    get: () => `${apiBase()}/account`,
-    password: () => `${apiBase()}/account/password`,
-    feverPassword: () => `${apiBase()}/account/fever/password`,
-    delete: () => `${apiBase()}/account`,
+    get: () => `${API_BASE}/account`,
+    password: () => `${API_BASE}/account/password`,
+    feverPassword: () => `${API_BASE}/account/fever/password`,
+    delete: () => `${API_BASE}/account`,
   },
   settings: {
-    get: () => `${apiBase()}/settings`,
-    update: () => `${apiBase()}/settings`,
-    import: () => `${apiBase()}/settings/opml/import`,
-    export: () => `${apiBase()}/settings/opml/export`,
+    get: () => `${API_BASE}/settings`,
+    update: () => `${API_BASE}/settings`,
+    import: () => `${API_BASE}/settings/opml/import`,
+    export: () => `${API_BASE}/settings/opml/export`,
   },
   shortcuts: {
-    list: () => `${apiBase()}/settings/shortcuts`,
-    update: (action: ShortcutAction) => `${apiBase()}/settings/shortcuts/${action}`,
-    reset: (action: ShortcutAction) => `${apiBase()}/settings/shortcuts/${action}`,
+    list: () => `${API_BASE}/settings/shortcuts`,
+    update: (action: ShortcutAction) => `${API_BASE}/settings/shortcuts/${action}`,
+    reset: (action: ShortcutAction) => `${API_BASE}/settings/shortcuts/${action}`,
   },
   hostCredentials: {
-    list: () => `${apiBase()}/host-credentials`,
-    create: () => `${apiBase()}/host-credentials`,
-    update: (id: HostCredentialId) => `${apiBase()}/host-credentials/${id}`,
-    delete: (id: HostCredentialId) => `${apiBase()}/host-credentials/${id}`,
+    list: () => `${API_BASE}/host-credentials`,
+    create: () => `${API_BASE}/host-credentials`,
+    update: (id: HostCredentialId) => `${API_BASE}/host-credentials/${id}`,
+    delete: (id: HostCredentialId) => `${API_BASE}/host-credentials/${id}`,
   },
   webhooks: {
-    list: () => `${apiBase()}/webhooks`,
-    create: () => `${apiBase()}/webhooks`,
-    update: (id: WebhookId) => `${apiBase()}/webhooks/${id}`,
-    delete: (id: WebhookId) => `${apiBase()}/webhooks/${id}`,
-    listForFeed: (id: FeedId) => `${apiBase()}/feeds/${id}/webhooks`,
+    list: () => `${API_BASE}/webhooks`,
+    create: () => `${API_BASE}/webhooks`,
+    update: (id: WebhookId) => `${API_BASE}/webhooks/${id}`,
+    delete: (id: WebhookId) => `${API_BASE}/webhooks/${id}`,
+    listForFeed: (id: FeedId) => `${API_BASE}/feeds/${id}/webhooks`,
     attach: (feedId: FeedId, webhookId: WebhookId) =>
-      `${apiBase()}/feeds/${feedId}/webhooks/${webhookId}`,
+      `${API_BASE}/feeds/${feedId}/webhooks/${webhookId}`,
     detach: (feedId: FeedId, webhookId: WebhookId) =>
-      `${apiBase()}/feeds/${feedId}/webhooks/${webhookId}`,
-  },
-  // Desktop only, unauthenticated, and deliberately not under /api/v1 -- see
-  // the matching route in desktop/src-tauri/src/backend.rs.
-  desktop: {
-    youtubeEmbed: (videoId: string) => `${apiOrigin}/youtube-embed?v=${encodeURIComponent(videoId)}`,
+      `${API_BASE}/feeds/${feedId}/webhooks/${webhookId}`,
   },
 } as const;
+
+// Wyrm's nginx, or any proxy in front of it, answers with these when the backend is down.
+// Not 504: the server itself sends that when a manual poll outlasts the HTTP timeout.
+const GATEWAY_ERRORS = new Set([502, 503]);
+
+// Every API request goes through here. Adds the CSRF header to non-GET requests,
+// raises "wyrm:unreachable" when the server can't be reached and
+// "wyrm:reachable" once it answers again (see ServerStatusBanner).
+export async function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (!["GET", "HEAD", "OPTIONS"].includes((init.method ?? "GET").toUpperCase())) {
+    headers.set(AUTH.csrfHeader, AUTH.csrfValue);
+  }
+  let res: Response;
+  try {
+    res = await fetch(url, { ...init, headers });
+  } catch (e) {
+    // An aborted request was cancelled on purpose, not lost.
+    if (!(e instanceof DOMException && e.name === "AbortError")) {
+      window.dispatchEvent(new Event("wyrm:unreachable"));
+    }
+    throw e;
+  }
+  const reachable = !GATEWAY_ERRORS.has(res.status);
+  window.dispatchEvent(new Event(reachable ? "wyrm:reachable" : "wyrm:unreachable"));
+  return res;
+}

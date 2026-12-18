@@ -220,7 +220,9 @@ impl LocalUser {
 #[diesel(check_for_backend(crate::Backend))]
 pub struct LocalUserInsertForm {
     pub username: String,
-    pub password_hash: String,
+    /// Password is optional for OIDC accounts.
+    pub password_hash: Option<String>,
+    pub oidc_subject: Option<String>,
 }
 
 #[derive(AsChangeset)]
@@ -255,7 +257,8 @@ mod tests {
             pool,
             LocalUserInsertForm {
                 username,
-                password_hash: "hash".into(),
+                password_hash: Some("hash".into()),
+                oidc_subject: None,
             },
         )
         .await
@@ -319,6 +322,57 @@ mod tests {
             ),
             "second user with the same username should be refused"
         );
+
+        LocalUser::delete(&pool, user.id)
+            .await
+            .expect("should delete user");
+    }
+
+    #[tokio::test]
+    async fn create_links_an_oidc_subject() {
+        let pool = setup_test_db().await;
+        let username = unique_username();
+        let subject = format!("subject_{username}");
+        let form = LocalUserInsertForm {
+            username,
+            password_hash: Some("hash".into()),
+            oidc_subject: Some(subject.clone()),
+        };
+        let user = LocalUser::create(&pool, form)
+            .await
+            .expect("create should succeed");
+
+        let found = LocalUser::get_by_oidc_subject(&pool, &subject)
+            .await
+            .expect("lookup should succeed")
+            .expect("user should be linked to the subject");
+        assert_eq!(found.id, user.id);
+
+        LocalUser::delete(&pool, user.id)
+            .await
+            .expect("should delete user");
+    }
+
+    #[tokio::test]
+    async fn create_oidc_account_without_password() {
+        let pool = setup_test_db().await;
+        let username = unique_username();
+        let subject = format!("subject_{username}");
+        let form = LocalUserInsertForm {
+            username,
+            password_hash: None,
+            oidc_subject: Some(subject.clone()),
+        };
+        let user = LocalUser::create(&pool, form)
+            .await
+            .expect("create should succeed");
+
+        let found = LocalUser::get_by_oidc_subject(&pool, &subject)
+            .await
+            .expect("lookup should succeed")
+            .expect("user should be linked to the subject");
+        assert_eq!(found.id, user.id);
+        assert!(found.password_hash.is_none());
 
         LocalUser::delete(&pool, user.id)
             .await

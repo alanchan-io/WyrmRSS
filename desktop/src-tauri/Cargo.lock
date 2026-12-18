@@ -20,18 +20,28 @@ dependencies = [
 ]
 
 [[package]]
-name = "actix-cors"
-version = "0.7.2"
+name = "actix-files"
+version = "0.7.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2aff07ada3254fc02618cb7850da91dceb23b5dbda53c6676ccbb28ba504f150"
+checksum = "e13b5c77cb40f0d4a330cf1e7fb3b1af30454beb2e4b50f89bf8e83bc4d24a48"
 dependencies = [
+ "actix-http",
+ "actix-service",
  "actix-utils",
  "actix-web",
+ "bitflags 2.13.1",
+ "bytes",
  "derive_more",
- "futures-util",
+ "futures-core",
+ "http-range",
+ "impl-more",
  "log",
- "once_cell",
- "smallvec",
+ "mime",
+ "mime_guess",
+ "percent-encoding",
+ "pin-project-lite",
+ "v_htmlescape",
+ "winapi-util",
 ]
 
 [[package]]
@@ -283,7 +293,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "api_api"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "actix-web",
  "api_utils",
@@ -300,7 +310,7 @@ dependencies = [
 
 [[package]]
 name = "api_crud"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "actix-web",
  "api_utils",
@@ -317,7 +327,7 @@ dependencies = [
 
 [[package]]
 name = "api_fever"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "actix-web",
  "api_utils",
@@ -331,7 +341,7 @@ dependencies = [
 
 [[package]]
 name = "api_routes"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "actix-web",
  "api_api",
@@ -342,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "api_utils"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "actix-web",
  "chrono",
@@ -1245,7 +1255,7 @@ dependencies = [
 
 [[package]]
 name = "database"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "chrono",
  "diesel",
@@ -1354,9 +1364,9 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
- "actix-cors",
+ "actix-files",
  "actix-web",
  "api_routes",
  "api_utils",
@@ -1364,6 +1374,7 @@ dependencies = [
  "rand 0.10.4",
  "reqwest",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
@@ -2455,6 +2466,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "http-range"
+version = "0.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2149c4b4b83390c71fab669730347d578ec6bdf759f2160c581ad8b8819733b4"
+
+[[package]]
 name = "httparse"
 version = "1.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2681,9 +2698,9 @@ dependencies = [
 
 [[package]]
 name = "impl-more"
-version = "0.3.5"
+version = "0.3.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "277ff51754a3f68f12f58446c5d006aa8baa4914ea273cce24a599cfaff33d4f"
+checksum = "a41ae4255f9f994320051d8b3014430cc61d82f44e8704ecbd3e697f05897422"
 
 [[package]]
 name = "indexmap"
@@ -3231,6 +3248,16 @@ name = "mime"
 version = "0.3.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6877bb514081ee2a7ff5ef9de3281f14a4dd4bceac4c09388074a6b5df8a139a"
+
+[[package]]
+name = "mime_guess"
+version = "2.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f7c44f8e672c00fe5308fa235f821cb4198414e1c77935c1ab6948d3fd78550e"
+dependencies = [
+ "mime",
+ "unicase",
+]
 
 [[package]]
 name = "miniz_oxide"
@@ -5353,7 +5380,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -5798,6 +5825,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "unicase"
+version = "2.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "357cc3acc6a036009fd6c973ed009037c732d60d0b4f6c673e9041497482a28f"
+
+[[package]]
 name = "unicode-ident"
 version = "1.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5878,6 +5911,21 @@ dependencies = [
  "js-sys",
  "serde_core",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "v_escape-base"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f1212fce830b75af194b578e55b3db9049f2c8c45f58d397fb25602fdb50fb3d"
+
+[[package]]
+name = "v_htmlescape"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "befb3d53c9e3ec641417685896cbc8cc5bd264d6a2e190c56aaef1af24740d99"
+dependencies = [
+ "v_escape-base",
 ]
 
 [[package]]
@@ -6569,7 +6617,7 @@ dependencies = [
 
 [[package]]
 name = "wyrm-rss"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "async-trait",
  "bytes",
@@ -6595,7 +6643,7 @@ dependencies = [
 
 [[package]]
 name = "wyrm_auth"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "actix-web",
  "api_utils",
@@ -6614,7 +6662,7 @@ dependencies = [
 
 [[package]]
 name = "wyrm_utils"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "actix-web",
  "config",
@@ -6636,7 +6684,7 @@ dependencies = [
 
 [[package]]
 name = "wyrm_webhook"
-version = "0.43.1"
+version = "0.44.0"
 dependencies = [
  "database",
  "serde",

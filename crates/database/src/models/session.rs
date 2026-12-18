@@ -19,6 +19,7 @@ use wyrm_utils::{error::WyrmError, result::WyrmResult};
 pub enum AuthMethod {
     Oidc,
     Password,
+    Desktop,
 }
 
 #[derive(Queryable, Selectable)]
@@ -116,6 +117,15 @@ impl Session {
         )
         .execute(&mut conn)
         .await?;
+        Ok(())
+    }
+
+    /// Deletes all the user's sessions.
+    pub async fn delete_all_for_user(pool: &DatabasePool, user_id: UserId) -> WyrmResult<()> {
+        let mut conn = pool.get().await?;
+        diesel::delete(sessions::table.filter(sessions::user_id.eq(user_id)))
+            .execute(&mut conn)
+            .await?;
         Ok(())
     }
 }
@@ -272,7 +282,8 @@ mod tests {
             pool,
             LocalUserInsertForm {
                 username: unique_token_hash(label).replace('-', "_"),
-                password_hash: "hash".into(),
+                password_hash: Some("hash".into()),
+                oidc_subject: None,
             },
         )
         .await
