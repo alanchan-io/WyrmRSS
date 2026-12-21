@@ -43,7 +43,7 @@ export const ENDPOINTS = {
     poll: () => `${API_BASE}/feeds/poll`,
   },
   posts: {
-    list: ({ page, feed_id, folder_id, bookmarked, unread_only, search }: ListPosts) =>
+    list: ({ page, feed_id, folder_id, bookmarked, unread_only, search, order }: ListPosts) =>
       buildUrl(`${API_BASE}/posts`, {
         page,
         feed_id: feed_id !== undefined ? String(feed_id) : undefined,
@@ -51,13 +51,14 @@ export const ENDPOINTS = {
         bookmarked: bookmarked ? "true" : undefined,
         unread_only: unread_only !== undefined ? String(unread_only) : undefined,
         search,
+        order,
       }),
 
     get: (id: PostId) => `${API_BASE}/posts/${id}`,
     markRead: () => `${API_BASE}/posts/mark-read`,
 
-    listArchived: ({ page, search }: ListPostArchive) =>
-      buildUrl(`${API_BASE}/posts/archive`, { page, search }),
+    listArchived: ({ page, search, order }: ListPostArchive) =>
+      buildUrl(`${API_BASE}/posts/archive`, { page, search, order }),
 
     getArchivedPost: (id: PostId) => `${API_BASE}/posts/archive/${id}`,
     update: (id: PostId) => `${API_BASE}/posts/${id}`,

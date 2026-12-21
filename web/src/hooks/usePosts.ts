@@ -8,9 +8,10 @@ import { getArchivedPost, getPost, listArchivedPosts, listPosts } from "../api/p
 import type { PagedResponse } from "../types/PagedResponse";
 import type { PostId } from "../types/PostId";
 import type { ListPosts } from "../types/ListPosts";
+import type { PostOrder } from "../types/PostOrder";
 import { postKeys } from "../cache/posts";
 
-type ArchivedQuery = { search?: string };
+type ArchivedQuery = { search?: string; order?: PostOrder };
 
 // Shared config for the cursor-paginated post lists: same paging behaviour,
 // differing only by cache key and which endpoint fetches a page.
@@ -40,17 +41,18 @@ export function usePosts(params: ListPosts = {}) {
   );
 }
 
-export function useBookmarkedPosts(search?: string) {
+export function useBookmarkedPosts(search?: string, order?: PostOrder) {
   return useInfiniteQuery(
-    infinitePostsQuery(postKeys.bookmarked(search), (page) =>
+    infinitePostsQuery(postKeys.bookmarked(search, order), (page) =>
       // explicit false: bookmarked posts are usually read, the unread-only API default would hide them
-      listPosts({ bookmarked: true, unread_only: false, page, search })),
+      listPosts({ bookmarked: true, unread_only: false, page, search, order })),
   );
 }
 
-export function useArchivedPosts({ search }: ArchivedQuery = {}) {
+export function useArchivedPosts({ search, order }: ArchivedQuery = {}) {
   return useInfiniteQuery(
-    infinitePostsQuery(postKeys.archived(search), (page) => listArchivedPosts({ page, search })),
+    infinitePostsQuery(postKeys.archived(search, order), (page) =>
+      listArchivedPosts({ page, search, order })),
   );
 }
 

@@ -5,11 +5,14 @@ import { useDebouncedSearch } from "../../hooks/useDebouncedSearch";
 import { useOpenPostFromRoute } from "../../hooks/useOpenPostFromRoute";
 import { usePostNavigation } from "../../hooks/usePostNavigation";
 import { useFlattenedPages } from "../../hooks/useFlattenedPages";
+import { usePostOrder } from "../../hooks/usePostOrder";
 import { ArchiveItem } from "./ArchiveItem";
+import { PostOrderToggle } from "../posts/PostOrderToggle";
 import { PostsToolbar } from "../posts/PostsToolbar";
 import { VirtualPostList } from "../posts/VirtualPostList";
 import type { ReaderOutletContext } from "../../pages/ReaderPage";
 import type { PostArchive } from "../../types/PostArchive";
+import { DEFAULTS } from "../../utils/constants";
 
 const groupDate = (archive: PostArchive) => archive.archived_at;
 
@@ -20,6 +23,7 @@ export function ArchiveList() {
   const { postId } = useParams();
 
   const { search, setSearch, debouncedSearch } = useDebouncedSearch();
+  const { postOrder, setPostOrder } = usePostOrder();
 
   const {
     data,
@@ -27,7 +31,10 @@ export function ArchiveList() {
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage
-  } = useArchivedPosts({ search: debouncedSearch || undefined });
+  } = useArchivedPosts({
+    search: debouncedSearch || undefined,
+    order: postOrder === DEFAULTS.postOrder ? undefined : postOrder,
+  });
 
   useOpenPostFromRoute(postId, onOpenPost);
 
@@ -44,7 +51,9 @@ export function ArchiveList() {
 
   return (
     <div className="pane pane-posts">
-      <PostsToolbar value={search} onChange={setSearch} placeholder={t("search.archive.placeholder")} />
+      <PostsToolbar value={search} onChange={setSearch} placeholder={t("search.archive.placeholder")}>
+        <PostOrderToggle value={postOrder} onChange={setPostOrder} />
+      </PostsToolbar>
       <VirtualPostList
         items={archives}
         isLoading={isLoading}

@@ -3,11 +3,20 @@ use api_utils::context::WyrmContext;
 use database::{
     models::{archive::PostArchive, settings::Settings},
     newtypes::PostId,
-    utils::pagination::PagedResponse,
-    views::archive::{ListPostArchive, PostArchiveQuery},
+    utils::pagination::{PagedResponse, PaginationCursor},
+    views::{archive::PostArchiveQuery, post::PostOrder},
 };
+use serde::Deserialize;
 use wyrm_auth::authenticated_user::AuthenticatedUser;
 use wyrm_utils::result::WyrmResult;
+
+#[derive(Deserialize, ts_rs::TS)]
+#[ts(optional_fields, export)]
+pub struct ListPostArchive {
+    pub page: Option<PaginationCursor>,
+    pub search: Option<String>,
+    pub order: Option<PostOrder>,
+}
 
 pub async fn get(
     user: AuthenticatedUser,
@@ -31,6 +40,7 @@ pub async fn list(
     let page = PostArchiveQuery {
         cursor: query.page,
         search: query.search,
+        order: query.order,
     }
     .list(&ctx.db_pool, user.id, page_size)
     .await?;

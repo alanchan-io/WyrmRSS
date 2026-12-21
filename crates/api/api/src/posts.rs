@@ -11,7 +11,10 @@ use database::{
     },
     newtypes::{FeedId, FolderId, PostId},
     utils::pagination::{PagedResponse, PaginationCursor},
-    views::{archive::get_post_archive_insert_form, post::PostQuery},
+    views::{
+        archive::get_post_archive_insert_form,
+        post::{PostOrder, PostQuery},
+    },
 };
 use serde::Deserialize;
 use wyrm_auth::authenticated_user::AuthenticatedUser;
@@ -26,6 +29,7 @@ pub struct ListPosts {
     pub bookmarked: Option<bool>,
     pub unread_only: Option<bool>,
     pub search: Option<String>,
+    pub order: Option<PostOrder>,
 }
 
 pub async fn get(
@@ -82,6 +86,7 @@ pub async fn list(
         bookmarked: query.bookmarked,
         unread_only: query.unread_only.or(Some(true)),
         search: query.search,
+        order: query.order,
     }
     .list(&ctx.db_pool, user.id, page_size)
     .await?;
