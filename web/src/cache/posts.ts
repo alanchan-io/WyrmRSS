@@ -35,6 +35,7 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import type { ListPosts } from "../types/ListPosts";
 import type { Post } from "../types/Post";
+import type { PostOrder } from "../types/PostOrder";
 import type { PagedResponse } from "../types/PagedResponse";
 
 // ─── Cache keys ───
@@ -50,10 +51,10 @@ export const postKeys = {
   list: (params: ListPosts) => [...postKeys.listPrefix, params] as const,
 
   bookmarkedPrefix: ["posts", "list", "bookmarked"] as const,
-  bookmarked: (search?: string) => [...postKeys.bookmarkedPrefix, { search }] as const,
+  bookmarked: (search?: string, order?: PostOrder) => [...postKeys.bookmarkedPrefix, { search, order }] as const,
 
   archivedPrefix: ["posts", "archived"] as const,
-  archived: (search?: string) => [...postKeys.archivedPrefix, { search }] as const,
+  archived: (search?: string, order?: PostOrder) => [...postKeys.archivedPrefix, { search, order }] as const,
 
   byId: (id: number) => [...postKeys.all, "byId", id] as const,
 

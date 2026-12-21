@@ -8,6 +8,7 @@ import type {
   SnippetLines,
   Theme,
 } from "../hooks/useTheme";
+import type { PostOrder } from "../types/PostOrder";
 
 // Values that change app behavior, kept in one place for easy tuning.
 
@@ -28,6 +29,7 @@ export const DEFAULTS = {
   // Demo visitors share read state, so show everything there.
   unreadOnly: { normal: true, demo: false },
   hideCaughtUp: false,
+  postOrder: "newest" as PostOrder,
 };
 
 // localStorage keys. Don't rename: existing users' saved values would be lost.
@@ -41,6 +43,7 @@ export const STORAGE_KEYS = {
   hideThumbnails: "wyrm:hide-thumbnails",
   unreadOnly: "wyrm:unread-only",
   hideCaughtUp: "wyrm:hide-caught-up",
+  postOrder: "wyrm:post-order",
   demoInstallHintDismissed: "wyrm:demo-install-hint-dismissed",
   readerWidth: "wyrm:reader-width",
   readerFontSize: "wyrm:reader-font-size",

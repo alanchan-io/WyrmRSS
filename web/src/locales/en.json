@@ -212,6 +212,8 @@
   "post.list.refresh_in": "Refresh in {{time}}",
   "post.list.show_all": "Show all posts",
   "post.list.show_cards": "Show cards",
+  "post.list.show_newest_first": "Show newest first",
+  "post.list.show_oldest_first": "Show oldest first",
   "post.list.show_titles_only": "Show titles only",
   "post.list.show_unread_only": "Show unread only",
   "post.reader.archive": "Archive",

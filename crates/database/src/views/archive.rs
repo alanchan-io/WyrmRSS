@@ -8,25 +8,19 @@ use crate::{
     newtypes::{PostId, UserId},
     schema::post_archive,
     utils::pagination::{PagedResponse, PaginationCursor},
+    views::post::PostOrder,
 };
 use diesel::prelude::*;
 use diesel_async::RunQueryDsl;
-use serde::Deserialize;
 use wyrm_utils::{
     error::{ConflictError, WyrmError},
     result::WyrmResult,
 };
 
-#[derive(Deserialize, ts_rs::TS)]
-#[ts(optional_fields, export)]
-pub struct ListPostArchive {
-    pub page: Option<PaginationCursor>,
-    pub search: Option<String>,
-}
-
 #[derive(Default)]
 pub struct PostArchiveQuery {
     pub search: Option<String>,
+    pub order: Option<PostOrder>,
     pub cursor: Option<PaginationCursor>,
 }
 
@@ -41,11 +35,21 @@ impl PostArchiveQuery {
 
         let cursor = self.cursor.as_ref().and_then(|c| c.decode());
 
+        let order = self.order.unwrap_or_default();
+
         let mut query = PostArchive::owned(user_id)
             .select(PostArchive::as_select())
-            .order((post_archive::archived_at.desc(), post_archive::id.desc()))
             .limit(page_size as i64 + 1)
             .into_boxed();
+
+        query = match order {
+            PostOrder::Newest => {
+                query.order((post_archive::archived_at.desc(), post_archive::id.desc()))
+            }
+            PostOrder::Oldest => {
+                query.order((post_archive::archived_at.asc(), post_archive::id.asc()))
+            }
+        };
 
         if let Some(search) = self.search {
             query = query.filter(
@@ -57,13 +61,22 @@ impl PostArchiveQuery {
         }
 
         if let Some((timestamp, post_id)) = cursor {
-            query = query.filter(
-                post_archive::archived_at
-                    .lt(timestamp)
-                    .or(post_archive::archived_at
-                        .eq(timestamp)
-                        .and(post_archive::id.lt(post_id))),
-            );
+            query = match order {
+                PostOrder::Newest => query.filter(
+                    post_archive::archived_at
+                        .lt(timestamp)
+                        .or(post_archive::archived_at
+                            .eq(timestamp)
+                            .and(post_archive::id.lt(post_id))),
+                ),
+                PostOrder::Oldest => query.filter(
+                    post_archive::archived_at
+                        .gt(timestamp)
+                        .or(post_archive::archived_at
+                            .eq(timestamp)
+                            .and(post_archive::id.gt(post_id))),
+                ),
+            };
         }
 
         let mut items: Vec<PostArchive> = query.load(&mut conn).await.map_err(WyrmError::from)?;

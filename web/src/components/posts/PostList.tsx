@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useOutletContext, useParams } from "react-router";
 import { TbChecks, TbEye, TbEyeOff, TbRefresh } from "react-icons/tb";
 import { usePosts } from "../../hooks/usePosts";
+import { usePostOrder } from "../../hooks/usePostOrder";
 import { useUnreadOnly } from "../../hooks/useUnreadOnly";
 import { useFeeds, usePollFeeds } from "../../hooks/useFeeds";
 import { useMarkRead } from "../../hooks/usePostMutations";
@@ -15,6 +16,7 @@ import { useFlattenedPages } from "../../hooks/useFlattenedPages";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { formatCountdown, useManualRefreshCountdown } from "../../hooks/useManualRefreshCountdown";
 import { DensityToggle } from "./DensityToggle";
+import { PostOrderToggle } from "./PostOrderToggle";
 import { PostItem } from "./PostItem";
 import { PostsToolbar } from "./PostsToolbar";
 import { VirtualPostList } from "./VirtualPostList";
@@ -22,6 +24,7 @@ import type { ReaderOutletContext } from "../../pages/ReaderPage";
 import type { FeedId } from "../../types/FeedId";
 import type { MarkReadTarget } from "../../types/MarkReadTarget";
 import type { Post } from "../../types/Post";
+import { DEFAULTS } from "../../utils/constants";
 import { postPath } from "../../utils/posts";
 import type { FolderId } from "../../types/FolderId";
 
@@ -52,6 +55,7 @@ export function PostList() {
   const { search, setSearch, debouncedSearch } = useDebouncedSearch();
 
   const { unreadOnly, setUnreadOnly } = useUnreadOnly();
+  const { postOrder, setPostOrder } = usePostOrder();
 
   const {
     data,
@@ -66,6 +70,8 @@ export function PostList() {
       search: debouncedSearch || undefined,
       // unread-only is the API default; only "all" mode needs the param
       unread_only: unreadOnly ? undefined : false,
+      // newest first is the API default, so the default request stays the same
+      order: postOrder === DEFAULTS.postOrder ? undefined : postOrder,
     });
 
   useOpenPostFromRoute(postId, onOpenPost);
@@ -104,6 +110,7 @@ export function PostList() {
         >
           {unreadOnly ? <TbEyeOff /> : <TbEye />}
         </button>
+        <PostOrderToggle value={postOrder} onChange={setPostOrder} />
         <DensityToggle />
         <button
           className="posts-refresh-btn"

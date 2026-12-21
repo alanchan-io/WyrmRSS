@@ -7,12 +7,15 @@ import { useOpenPostFromRoute } from "../../hooks/useOpenPostFromRoute";
 import { usePostNavigation } from "../../hooks/usePostNavigation";
 import { useFeedMap } from "../../hooks/useFeedMap";
 import { useFlattenedPages } from "../../hooks/useFlattenedPages";
+import { usePostOrder } from "../../hooks/usePostOrder";
 import { DensityToggle } from "./DensityToggle";
 import { PostItem } from "./PostItem";
+import { PostOrderToggle } from "./PostOrderToggle";
 import { PostsToolbar } from "./PostsToolbar";
 import { VirtualPostList } from "./VirtualPostList";
 import type { ReaderOutletContext } from "../../pages/ReaderPage";
 import type { Post } from "../../types/Post";
+import { DEFAULTS } from "../../utils/constants";
 import { postPath } from "../../utils/posts";
 
 const groupDate = (post: Post) => post.created_at;
@@ -27,9 +30,12 @@ export function BookmarkedPostList() {
   const { data: feeds } = useFeeds();
 
   const { search, setSearch, debouncedSearch } = useDebouncedSearch();
+  const { postOrder, setPostOrder } = usePostOrder();
 
-  const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useBookmarkedPosts(debouncedSearch || undefined);
+  const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useBookmarkedPosts(
+    debouncedSearch || undefined,
+    postOrder === DEFAULTS.postOrder ? undefined : postOrder,
+  );
 
   useOpenPostFromRoute(postId, onOpenPost);
 
@@ -49,6 +55,7 @@ export function BookmarkedPostList() {
   return (
     <div className="pane pane-posts">
       <PostsToolbar value={search} onChange={setSearch} placeholder={t("search.read_later.placeholder")}>
+        <PostOrderToggle value={postOrder} onChange={setPostOrder} />
         <DensityToggle />
       </PostsToolbar>
       <VirtualPostList

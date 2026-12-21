@@ -2,5 +2,6 @@
 import type { FeedId } from "./FeedId";
 import type { FolderId } from "./FolderId";
 import type { PaginationCursor } from "./PaginationCursor";
+import type { PostOrder } from "./PostOrder";
 
-export type ListPosts = { page?: PaginationCursor, feed_id?: FeedId, folder_id?: FolderId, bookmarked?: boolean, unread_only?: boolean, search?: string, };
+export type ListPosts = { page?: PaginationCursor, feed_id?: FeedId, folder_id?: FolderId, bookmarked?: boolean, unread_only?: boolean, search?: string, order?: PostOrder, };
