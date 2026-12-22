@@ -16,10 +16,12 @@ import { ReaderPane } from "../layout/ReaderPane";
 import { SanitizedHtml } from "../common/SanitizedHtml";
 import { HlsVideo } from "../common/HlsVideo";
 import { PostSource } from "./PostSource";
+import { ShareByEmail } from "./ShareByEmail";
 import type { PostId } from "../../types/PostId";
 import { useFeed } from "../../hooks/useFeeds";
 import { Link } from "react-router";
 import { useFolder } from "../../hooks/useFolders";
+import { useIsMobile } from "../../hooks/useIsMobile";
 
 interface Props {
   postId: PostId | null;
@@ -91,6 +93,8 @@ export function PostReader({ postId, onClose, width }: Props) {
   const bodyRef = useRef<HTMLDivElement>(null);
   useWideImages(bodyRef, post?.id);
 
+  const isMobile = useIsMobile();
+
   if (!postId) return null;
 
   const rawBody = post?.content ?? post?.description;
@@ -129,7 +133,10 @@ export function PostReader({ postId, onClose, width }: Props) {
       >
         {post.bookmarked ? <TbBookmarkFilled /> : <TbBookmark />}
       </button>
-      {rawBody && <PostSource html={rawBody} />}
+
+      <ShareByEmail title={post.title} url={post.url} bodyRef={bodyRef} />
+
+      {!isMobile && rawBody && <PostSource html={rawBody} />}
     </>
   );
 

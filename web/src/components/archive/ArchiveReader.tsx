@@ -11,7 +11,9 @@ import { ReaderPane } from "../layout/ReaderPane";
 import { SanitizedHtml } from "../common/SanitizedHtml";
 import { HlsVideo } from "../common/HlsVideo";
 import { PostSource } from "../posts/PostSource";
+import { ShareByEmail } from "../posts/ShareByEmail";
 import type { PostId } from "../../types/PostId";
+import { useIsMobile } from "../../hooks/useIsMobile";
 
 interface Props {
   postId: PostId | null;
@@ -37,6 +39,8 @@ export function ArchiveReader({ postId, onClose, width }: Props) {
   const bodyRef = useRef<HTMLDivElement>(null);
   useWideImages(bodyRef, archive?.id);
 
+  const isMobile = useIsMobile();
+
   if (!postId) return null;
 
   const rawBody = archive?.content ?? archive?.description;
@@ -54,7 +58,10 @@ export function ArchiveReader({ postId, onClose, width }: Props) {
       >
         <TbArchiveOff />
       </button>
-      {rawBody && <PostSource html={rawBody} />}
+
+      <ShareByEmail title={archive.title} url={archive.url} bodyRef={bodyRef} />
+
+      {!isMobile && rawBody && <PostSource html={rawBody} />}
     </>
   );
 
